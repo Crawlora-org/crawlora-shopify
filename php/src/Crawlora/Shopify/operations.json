@@ -1,0 +1,860 @@
+{
+  "platform": "shopify",
+  "operationCount": 11,
+  "operationIds": [
+    "shopify-collection-products",
+    "shopify-collections",
+    "shopify-page",
+    "shopify-pages",
+    "shopify-product",
+    "shopify-product-recommendations",
+    "shopify-products",
+    "shopify-search-suggest",
+    "shopify-sitemap-urls",
+    "shopify-sitemaps",
+    "shopify-store"
+  ],
+  "methods": {
+    "collections": "shopify-collections",
+    "collection_products": "shopify-collection-products",
+    "pages": "shopify-pages",
+    "page": "shopify-page",
+    "products": "shopify-products",
+    "product": "shopify-product",
+    "product_recommendations": "shopify-product-recommendations",
+    "search_suggest": "shopify-search-suggest",
+    "sitemap_urls": "shopify-sitemap-urls",
+    "sitemaps": "shopify-sitemaps",
+    "store": "shopify-store"
+  },
+  "operations": {
+    "shopify-collections": {
+      "id": "shopify-collections",
+      "method": "GET",
+      "path": "/shopify/collections",
+      "pathParams": [],
+      "queryParams": [
+        {
+          "name": "url",
+          "in": "query",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "page",
+          "in": "query",
+          "type": "integer"
+        },
+        {
+          "name": "limit",
+          "in": "query",
+          "type": "integer"
+        }
+      ],
+      "bodyParam": null,
+      "bodyRequired": false,
+      "params": [
+        {
+          "description": "Shopify storefront URL",
+          "in": "query",
+          "name": "url",
+          "required": true,
+          "type": "string",
+          "x-example": "https://www.allbirds.com"
+        },
+        {
+          "description": "1-based page, defaults to 1",
+          "in": "query",
+          "name": "page",
+          "type": "integer",
+          "x-example": 1
+        },
+        {
+          "description": "Maximum collections, defaults to 50 and supports up to 250",
+          "in": "query",
+          "name": "limit",
+          "type": "integer",
+          "x-example": 50
+        }
+      ],
+      "produces": [
+        "application/json"
+      ],
+      "security": [
+        "ApiKeyAuth"
+      ]
+    },
+    "shopify-collection-products": {
+      "id": "shopify-collection-products",
+      "method": "GET",
+      "path": "/shopify/collections/{handle}/products",
+      "pathParams": [
+        "handle"
+      ],
+      "queryParams": [
+        {
+          "name": "url",
+          "in": "query",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "page",
+          "in": "query",
+          "type": "integer"
+        },
+        {
+          "name": "limit",
+          "in": "query",
+          "type": "integer"
+        },
+        {
+          "name": "sortBy",
+          "in": "query",
+          "type": "string",
+          "enum": [
+            "sortLTH",
+            "sortHTL",
+            "newest"
+          ]
+        },
+        {
+          "name": "sort_by",
+          "in": "query",
+          "type": "string",
+          "enum": [
+            "manual",
+            "best-selling",
+            "title-ascending",
+            "title-descending",
+            "price-ascending",
+            "price-descending",
+            "created-ascending",
+            "created-descending"
+          ]
+        },
+        {
+          "name": "min_price",
+          "in": "query",
+          "type": "number"
+        },
+        {
+          "name": "max_price",
+          "in": "query",
+          "type": "number"
+        },
+        {
+          "name": "product_type",
+          "in": "query",
+          "type": "string"
+        },
+        {
+          "name": "in_stock_only",
+          "in": "query",
+          "type": "boolean"
+        },
+        {
+          "name": "option_size",
+          "in": "query",
+          "type": "string"
+        }
+      ],
+      "bodyParam": null,
+      "bodyRequired": false,
+      "params": [
+        {
+          "description": "Collection handle",
+          "in": "path",
+          "name": "handle",
+          "required": true,
+          "type": "string",
+          "x-example": "mens"
+        },
+        {
+          "description": "Shopify storefront URL",
+          "in": "query",
+          "name": "url",
+          "required": true,
+          "type": "string",
+          "x-example": "https://www.allbirds.com"
+        },
+        {
+          "description": "1-based page, defaults to 1",
+          "in": "query",
+          "name": "page",
+          "type": "integer",
+          "x-example": 1
+        },
+        {
+          "description": "Maximum products, defaults to 50 and supports up to 250",
+          "in": "query",
+          "name": "limit",
+          "type": "integer",
+          "x-example": 50
+        },
+        {
+          "description": "SSR-fallback transport only (transport_mode ssr_embedded). Allowed values: sortLTH, sortHTL, newest. Omit for the storefront's default relevancy order. Rejected as an invalid param for classic-transport stores.",
+          "enum": [
+            "sortLTH",
+            "sortHTL",
+            "newest"
+          ],
+          "in": "query",
+          "name": "sortBy",
+          "type": "string",
+          "x-example": "sortLTH"
+        },
+        {
+          "description": "Storefront-filtering transport. Allowed values: manual, best-selling, title-ascending, title-descending, price-ascending, price-descending, created-ascending, created-descending. Omit for the collection's own default order.",
+          "enum": [
+            "manual",
+            "best-selling",
+            "title-ascending",
+            "title-descending",
+            "price-ascending",
+            "price-descending",
+            "created-ascending",
+            "created-descending"
+          ],
+          "in": "query",
+          "name": "sort_by",
+          "type": "string",
+          "x-example": "price-ascending"
+        },
+        {
+          "description": "Storefront-filtering transport. Minimum price (inclusive), in the storefront's display currency's major unit.",
+          "in": "query",
+          "name": "min_price",
+          "type": "number",
+          "x-example": 10
+        },
+        {
+          "description": "Storefront-filtering transport. Maximum price (inclusive), in the storefront's display currency's major unit.",
+          "in": "query",
+          "name": "max_price",
+          "type": "number",
+          "x-example": 100
+        },
+        {
+          "description": "Storefront-filtering transport, comma-separated. Exact product-type display strings from the storefront's own Product Type facet -- see facets.product_type in an unfiltered response for the live value set.",
+          "in": "query",
+          "name": "product_type",
+          "type": "string",
+          "x-example": "Hats,T-Shirts"
+        },
+        {
+          "description": "Storefront-filtering transport. true restricts to currently in-stock items only.",
+          "in": "query",
+          "name": "in_stock_only",
+          "type": "boolean",
+          "x-example": true
+        },
+        {
+          "description": "Storefront-filtering transport. Example dynamic variant-option filter: comma-separated exact display values for the storefront's own size option (e.g. option_size=Small,Medium). Any variant option name is accepted the same way (option_color, ...) -- see facets in an unfiltered response for the live option names/values per store.",
+          "in": "query",
+          "name": "option_size",
+          "type": "string",
+          "x-example": "Small,Medium"
+        }
+      ],
+      "produces": [
+        "application/json"
+      ],
+      "security": [
+        "ApiKeyAuth"
+      ]
+    },
+    "shopify-pages": {
+      "id": "shopify-pages",
+      "method": "GET",
+      "path": "/shopify/pages",
+      "pathParams": [],
+      "queryParams": [
+        {
+          "name": "url",
+          "in": "query",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "page",
+          "in": "query",
+          "type": "integer"
+        },
+        {
+          "name": "limit",
+          "in": "query",
+          "type": "integer"
+        }
+      ],
+      "bodyParam": null,
+      "bodyRequired": false,
+      "params": [
+        {
+          "description": "Shopify storefront URL",
+          "in": "query",
+          "name": "url",
+          "required": true,
+          "type": "string",
+          "x-example": "https://www.allbirds.com"
+        },
+        {
+          "description": "1-based page, defaults to 1",
+          "in": "query",
+          "name": "page",
+          "type": "integer",
+          "x-example": 1
+        },
+        {
+          "description": "Maximum pages, defaults to 50 and supports up to 250",
+          "in": "query",
+          "name": "limit",
+          "type": "integer",
+          "x-example": 50
+        }
+      ],
+      "produces": [
+        "application/json"
+      ],
+      "security": [
+        "ApiKeyAuth"
+      ]
+    },
+    "shopify-page": {
+      "id": "shopify-page",
+      "method": "GET",
+      "path": "/shopify/pages/{handle}",
+      "pathParams": [
+        "handle"
+      ],
+      "queryParams": [
+        {
+          "name": "url",
+          "in": "query",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "bodyParam": null,
+      "bodyRequired": false,
+      "params": [
+        {
+          "description": "Page handle",
+          "in": "path",
+          "name": "handle",
+          "required": true,
+          "type": "string",
+          "x-example": "accessibility"
+        },
+        {
+          "description": "Shopify storefront URL",
+          "in": "query",
+          "name": "url",
+          "required": true,
+          "type": "string",
+          "x-example": "https://www.allbirds.com"
+        }
+      ],
+      "produces": [
+        "application/json"
+      ],
+      "security": [
+        "ApiKeyAuth"
+      ]
+    },
+    "shopify-products": {
+      "id": "shopify-products",
+      "method": "GET",
+      "path": "/shopify/products",
+      "pathParams": [],
+      "queryParams": [
+        {
+          "name": "url",
+          "in": "query",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "page",
+          "in": "query",
+          "type": "integer"
+        },
+        {
+          "name": "limit",
+          "in": "query",
+          "type": "integer"
+        },
+        {
+          "name": "sortBy",
+          "in": "query",
+          "type": "string",
+          "enum": [
+            "sortLTH",
+            "sortHTL",
+            "newest"
+          ]
+        },
+        {
+          "name": "sort_by",
+          "in": "query",
+          "type": "string",
+          "enum": [
+            "manual",
+            "best-selling",
+            "title-ascending",
+            "title-descending",
+            "price-ascending",
+            "price-descending",
+            "created-ascending",
+            "created-descending"
+          ]
+        },
+        {
+          "name": "min_price",
+          "in": "query",
+          "type": "number"
+        },
+        {
+          "name": "max_price",
+          "in": "query",
+          "type": "number"
+        },
+        {
+          "name": "product_type",
+          "in": "query",
+          "type": "string"
+        },
+        {
+          "name": "in_stock_only",
+          "in": "query",
+          "type": "boolean"
+        },
+        {
+          "name": "option_size",
+          "in": "query",
+          "type": "string"
+        }
+      ],
+      "bodyParam": null,
+      "bodyRequired": false,
+      "params": [
+        {
+          "description": "Shopify storefront URL",
+          "in": "query",
+          "name": "url",
+          "required": true,
+          "type": "string",
+          "x-example": "https://www.allbirds.com"
+        },
+        {
+          "description": "1-based page, defaults to 1",
+          "in": "query",
+          "name": "page",
+          "type": "integer",
+          "x-example": 1
+        },
+        {
+          "description": "Maximum products, defaults to 50 and supports up to 250",
+          "in": "query",
+          "name": "limit",
+          "type": "integer",
+          "x-example": 50
+        },
+        {
+          "description": "SSR-fallback transport only (transport_mode ssr_embedded). Allowed values: sortLTH, sortHTL, newest. Omit for the storefront's default relevancy order. Rejected as an invalid param for classic-transport stores.",
+          "enum": [
+            "sortLTH",
+            "sortHTL",
+            "newest"
+          ],
+          "in": "query",
+          "name": "sortBy",
+          "type": "string",
+          "x-example": "sortLTH"
+        },
+        {
+          "description": "Storefront-filtering transport. Allowed values: manual, best-selling, title-ascending, title-descending, price-ascending, price-descending, created-ascending, created-descending. Omit for the collection's own default order.",
+          "enum": [
+            "manual",
+            "best-selling",
+            "title-ascending",
+            "title-descending",
+            "price-ascending",
+            "price-descending",
+            "created-ascending",
+            "created-descending"
+          ],
+          "in": "query",
+          "name": "sort_by",
+          "type": "string",
+          "x-example": "price-ascending"
+        },
+        {
+          "description": "Storefront-filtering transport. Minimum price (inclusive), in the storefront's display currency's major unit.",
+          "in": "query",
+          "name": "min_price",
+          "type": "number",
+          "x-example": 10
+        },
+        {
+          "description": "Storefront-filtering transport. Maximum price (inclusive), in the storefront's display currency's major unit.",
+          "in": "query",
+          "name": "max_price",
+          "type": "number",
+          "x-example": 100
+        },
+        {
+          "description": "Storefront-filtering transport, comma-separated. Exact product-type display strings from the storefront's own Product Type facet -- see facets.product_type in an unfiltered response for the live value set.",
+          "in": "query",
+          "name": "product_type",
+          "type": "string",
+          "x-example": "Hats,T-Shirts"
+        },
+        {
+          "description": "Storefront-filtering transport. true restricts to currently in-stock items only.",
+          "in": "query",
+          "name": "in_stock_only",
+          "type": "boolean",
+          "x-example": true
+        },
+        {
+          "description": "Storefront-filtering transport. Example dynamic variant-option filter: comma-separated exact display values for the storefront's own size option (e.g. option_size=Small,Medium). Any variant option name is accepted the same way (option_color, ...) -- see facets in an unfiltered response for the live option names/values per store.",
+          "in": "query",
+          "name": "option_size",
+          "type": "string",
+          "x-example": "Small,Medium"
+        }
+      ],
+      "produces": [
+        "application/json"
+      ],
+      "security": [
+        "ApiKeyAuth"
+      ]
+    },
+    "shopify-product": {
+      "id": "shopify-product",
+      "method": "GET",
+      "path": "/shopify/products/{handle}",
+      "pathParams": [
+        "handle"
+      ],
+      "queryParams": [
+        {
+          "name": "url",
+          "in": "query",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "bodyParam": null,
+      "bodyRequired": false,
+      "params": [
+        {
+          "description": "Product handle",
+          "in": "path",
+          "name": "handle",
+          "required": true,
+          "type": "string",
+          "x-example": "mens-wool-runners"
+        },
+        {
+          "description": "Shopify storefront URL",
+          "in": "query",
+          "name": "url",
+          "required": true,
+          "type": "string",
+          "x-example": "https://www.allbirds.com"
+        }
+      ],
+      "produces": [
+        "application/json"
+      ],
+      "security": [
+        "ApiKeyAuth"
+      ]
+    },
+    "shopify-product-recommendations": {
+      "id": "shopify-product-recommendations",
+      "method": "GET",
+      "path": "/shopify/products/{handle}/recommendations",
+      "pathParams": [
+        "handle"
+      ],
+      "queryParams": [
+        {
+          "name": "url",
+          "in": "query",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "limit",
+          "in": "query",
+          "type": "integer"
+        },
+        {
+          "name": "intent",
+          "in": "query",
+          "type": "string",
+          "enum": [
+            "related",
+            "complementary"
+          ]
+        }
+      ],
+      "bodyParam": null,
+      "bodyRequired": false,
+      "params": [
+        {
+          "description": "Product handle",
+          "in": "path",
+          "name": "handle",
+          "required": true,
+          "type": "string",
+          "x-example": "mens-wool-runners"
+        },
+        {
+          "description": "Shopify storefront URL",
+          "in": "query",
+          "name": "url",
+          "required": true,
+          "type": "string",
+          "x-example": "https://www.allbirds.com"
+        },
+        {
+          "description": "Maximum products, defaults to 10 and supports up to 20",
+          "in": "query",
+          "name": "limit",
+          "type": "integer",
+          "x-example": 10
+        },
+        {
+          "description": "Recommendation intent. Allowed values: related, complementary",
+          "enum": [
+            "related",
+            "complementary"
+          ],
+          "in": "query",
+          "name": "intent",
+          "type": "string",
+          "x-example": "related"
+        }
+      ],
+      "produces": [
+        "application/json"
+      ],
+      "security": [
+        "ApiKeyAuth"
+      ]
+    },
+    "shopify-search-suggest": {
+      "id": "shopify-search-suggest",
+      "method": "GET",
+      "path": "/shopify/search/suggest",
+      "pathParams": [],
+      "queryParams": [
+        {
+          "name": "url",
+          "in": "query",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "q",
+          "in": "query",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "types",
+          "in": "query",
+          "type": "string"
+        },
+        {
+          "name": "limit",
+          "in": "query",
+          "type": "integer"
+        }
+      ],
+      "bodyParam": null,
+      "bodyRequired": false,
+      "params": [
+        {
+          "description": "Shopify storefront URL",
+          "in": "query",
+          "name": "url",
+          "required": true,
+          "type": "string",
+          "x-example": "https://www.allbirds.com"
+        },
+        {
+          "description": "Search query",
+          "in": "query",
+          "name": "q",
+          "required": true,
+          "type": "string",
+          "x-example": "wool"
+        },
+        {
+          "description": "Comma-separated suggestion types. Allowed values: product, collection, query",
+          "in": "query",
+          "name": "types",
+          "type": "string",
+          "x-example": "product,collection,query"
+        },
+        {
+          "description": "Maximum results per type, defaults to 10 and supports up to 20",
+          "in": "query",
+          "name": "limit",
+          "type": "integer",
+          "x-example": 10
+        }
+      ],
+      "produces": [
+        "application/json"
+      ],
+      "security": [
+        "ApiKeyAuth"
+      ]
+    },
+    "shopify-sitemap-urls": {
+      "id": "shopify-sitemap-urls",
+      "method": "GET",
+      "path": "/shopify/sitemap/urls",
+      "pathParams": [],
+      "queryParams": [
+        {
+          "name": "url",
+          "in": "query",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "type",
+          "in": "query",
+          "type": "string",
+          "enum": [
+            "all",
+            "products",
+            "collections",
+            "pages",
+            "blogs",
+            "agentic_discovery",
+            "other"
+          ]
+        },
+        {
+          "name": "limit",
+          "in": "query",
+          "type": "integer"
+        }
+      ],
+      "bodyParam": null,
+      "bodyRequired": false,
+      "params": [
+        {
+          "description": "Shopify storefront URL",
+          "in": "query",
+          "name": "url",
+          "required": true,
+          "type": "string",
+          "x-example": "https://www.allbirds.com"
+        },
+        {
+          "description": "Sitemap type. Allowed values: all, products, collections, pages, blogs, agentic_discovery, other",
+          "enum": [
+            "all",
+            "products",
+            "collections",
+            "pages",
+            "blogs",
+            "agentic_discovery",
+            "other"
+          ],
+          "in": "query",
+          "name": "type",
+          "type": "string",
+          "x-example": "products"
+        },
+        {
+          "description": "Maximum URL entries, defaults to 50 and supports up to 250",
+          "in": "query",
+          "name": "limit",
+          "type": "integer",
+          "x-example": 50
+        }
+      ],
+      "produces": [
+        "application/json"
+      ],
+      "security": [
+        "ApiKeyAuth"
+      ]
+    },
+    "shopify-sitemaps": {
+      "id": "shopify-sitemaps",
+      "method": "GET",
+      "path": "/shopify/sitemaps",
+      "pathParams": [],
+      "queryParams": [
+        {
+          "name": "url",
+          "in": "query",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "bodyParam": null,
+      "bodyRequired": false,
+      "params": [
+        {
+          "description": "Shopify storefront URL",
+          "in": "query",
+          "name": "url",
+          "required": true,
+          "type": "string",
+          "x-example": "https://www.allbirds.com"
+        }
+      ],
+      "produces": [
+        "application/json"
+      ],
+      "security": [
+        "ApiKeyAuth"
+      ]
+    },
+    "shopify-store": {
+      "id": "shopify-store",
+      "method": "GET",
+      "path": "/shopify/store",
+      "pathParams": [],
+      "queryParams": [
+        {
+          "name": "url",
+          "in": "query",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "bodyParam": null,
+      "bodyRequired": false,
+      "params": [
+        {
+          "description": "Shopify storefront URL",
+          "in": "query",
+          "name": "url",
+          "required": true,
+          "type": "string",
+          "x-example": "https://www.allbirds.com"
+        }
+      ],
+      "produces": [
+        "application/json"
+      ],
+      "security": [
+        "ApiKeyAuth"
+      ]
+    }
+  }
+}
