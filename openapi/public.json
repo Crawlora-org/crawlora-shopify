@@ -1,0 +1,2329 @@
+{
+  "basePath": "/api/v1",
+  "definitions": {
+    "app.Response": {
+      "description": "The Response struct is used for wrapping the API response with a code, message, and data.",
+      "properties": {
+        "code": {
+          "description": "Code is the HTTP status code or a custom code used to indicate the result of the request\n@example 200",
+          "type": "integer"
+        },
+        "data": {
+          "description": "Data is the response data (can be any object or null)\n@example {\"id\": 1, \"name\": \"John Doe\"}"
+        },
+        "msg": {
+          "description": "Msg is the message that describes the result of the request\n@example \"Request successful\""
+        }
+      },
+      "type": "object"
+    },
+    "shopify.CollectionItem": {
+      "properties": {
+        "body_html": {
+          "description": "Collection description exactly as the merchant's body_html carries it\n(raw HTML), returned as the upstream gives it.",
+          "type": "string"
+        },
+        "created_at": {
+          "description": "Time the record was created, as Shopify returns it.",
+          "type": "string"
+        },
+        "description": {
+          "description": "Collection description as plain text.",
+          "type": "string"
+        },
+        "handle": {
+          "description": "URL slug of the collection, for example `mens`.",
+          "example": "mens",
+          "type": "string"
+        },
+        "id": {
+          "description": "Shopify collection id.",
+          "example": "278435758160",
+          "type": "string"
+        },
+        "products_count": {
+          "description": "Number of products in the collection. Omitted for headless storefronts.",
+          "example": 24,
+          "type": "integer"
+        },
+        "published_at": {
+          "description": "Time the record was published, as Shopify returns it.",
+          "type": "string"
+        },
+        "title": {
+          "description": "Collection name as shown on the storefront.",
+          "example": "Men",
+          "type": "string"
+        },
+        "updated_at": {
+          "description": "Time the record was last updated, as Shopify returns it.",
+          "type": "string"
+        },
+        "url": {
+          "description": "Storefront page URL of the collection.",
+          "example": "https://www.allbirds.com/collections/mens",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "shopify.CollectionProductsResponse": {
+      "properties": {
+        "collection": {
+          "description": "Handle of the collection the products belong to.",
+          "example": "mens",
+          "type": "string"
+        },
+        "facets": {
+          "additionalProperties": {
+            "additionalProperties": {
+              "format": "int64",
+              "type": "integer"
+            },
+            "type": "object"
+          },
+          "description": "Facets and FacetsStats are populated when TransportMode is ssr_embedded\nor storefront_filtered -- see the identical fields' doc comment on\nProductsResponse.",
+          "type": "object"
+        },
+        "facets_stats": {
+          "additionalProperties": {
+            "$ref": "#/definitions/shopify.FacetStat"
+          },
+          "description": "Lowest, highest and average value per numeric facet such as `price`. Present only when `transport_mode` is set.",
+          "type": "object"
+        },
+        "filters": {
+          "additionalProperties": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "description": "Facet filters applied, mapping each facet name to the values requested. Present only for headless storefronts.",
+          "type": "object"
+        },
+        "in_stock_only": {
+          "description": "Whether only in-stock products were requested. Present only when `transport_mode` is `storefront_filtered`.",
+          "type": "boolean"
+        },
+        "limit": {
+          "description": "Maximum number of products returned per page.",
+          "example": 50,
+          "type": "integer"
+        },
+        "max_price": {
+          "description": "Maximum price filter applied. Present only when `transport_mode` is `storefront_filtered`.",
+          "type": "number"
+        },
+        "min_price": {
+          "description": "Minimum price filter applied. Present only when `transport_mode` is `storefront_filtered`.",
+          "type": "number"
+        },
+        "page": {
+          "description": "Page number returned.",
+          "example": 1,
+          "type": "integer"
+        },
+        "product_type": {
+          "description": "Product types the results were filtered to. Present only when `transport_mode` is `storefront_filtered`.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "products": {
+          "description": "Products on this page, one item per product.",
+          "items": {
+            "$ref": "#/definitions/shopify.ProductItem"
+          },
+          "type": "array"
+        },
+        "sort": {
+          "description": "Sort and Filters echo back the effective sortBy/facet-filter query\nparams that were applied, present only when transport_mode is\nssr_embedded and the caller supplied at least one. Always omitted for\nthe classic transport (which rejects them as invalid params instead).",
+          "enum": [
+            "sortLTH",
+            "sortHTL",
+            "newest"
+          ],
+          "example": "sortLTH",
+          "type": "string"
+        },
+        "sort_by": {
+          "description": "SortBy, MinPrice, MaxPrice, ProductType, InStockOnly, and\nVariantOptions echo back the effective storefront-filtering params\nthat were applied -- see the identical fields' doc comment on\nProductsResponse.",
+          "enum": [
+            "manual",
+            "best-selling",
+            "title-ascending",
+            "title-descending",
+            "price-ascending",
+            "price-descending",
+            "created-ascending",
+            "created-descending"
+          ],
+          "example": "price-ascending",
+          "type": "string"
+        },
+        "source_url": {
+          "description": "URL the data was read from.",
+          "example": "https://www.allbirds.com",
+          "type": "string"
+        },
+        "store_url": {
+          "description": "Base URL of the Shopify storefront that was queried.",
+          "example": "https://www.allbirds.com",
+          "type": "string"
+        },
+        "total_items": {
+          "description": "TotalItems and TotalPages are populated only when TransportMode is\nssr_embedded, from the storefront's own embedded search-result\npagination metadata.",
+          "example": 184,
+          "type": "integer"
+        },
+        "total_pages": {
+          "description": "Total number of result pages. Present only for headless storefronts.",
+          "example": 4,
+          "type": "integer"
+        },
+        "transport_mode": {
+          "description": "Set to `ssr_embedded` for headless storefronts, or `storefront_filtered` when sort, price, product type, in-stock or variant filters were applied. Omitted otherwise.",
+          "enum": [
+            "ssr_embedded",
+            "storefront_filtered"
+          ],
+          "example": "ssr_embedded",
+          "type": "string"
+        },
+        "variant_options": {
+          "additionalProperties": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "description": "Variant option filters applied, mapping an option name such as `size` to the values requested. Present only when `transport_mode` is `storefront_filtered`.",
+          "type": "object"
+        }
+      },
+      "type": "object"
+    },
+    "shopify.CollectionsResponse": {
+      "properties": {
+        "collections": {
+          "description": "Collections on this page, one item per collection.",
+          "items": {
+            "$ref": "#/definitions/shopify.CollectionItem"
+          },
+          "type": "array"
+        },
+        "limit": {
+          "description": "Maximum number of collections returned per page.",
+          "example": 50,
+          "type": "integer"
+        },
+        "page": {
+          "description": "Page number returned.",
+          "example": 1,
+          "type": "integer"
+        },
+        "source_url": {
+          "description": "URL the data was read from.",
+          "example": "https://www.allbirds.com",
+          "type": "string"
+        },
+        "store_url": {
+          "description": "Base URL of the Shopify storefront that was queried.",
+          "example": "https://www.allbirds.com",
+          "type": "string"
+        },
+        "transport_mode": {
+          "description": "Set only for headless storefronts that do not expose Shopify's standard catalogue; the value is `ssr_embedded`. Omitted otherwise. Titles are then derived from handles.",
+          "enum": [
+            "ssr_embedded"
+          ],
+          "example": "ssr_embedded",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "shopify.FacetStat": {
+      "properties": {
+        "avg": {
+          "description": "Average value of the facet across the current results.",
+          "example": 56.46,
+          "type": "number"
+        },
+        "max": {
+          "description": "Highest value of the facet across the current results.",
+          "example": 85,
+          "type": "number"
+        },
+        "min": {
+          "description": "Lowest value of the facet across the current results.",
+          "example": 27,
+          "type": "number"
+        }
+      },
+      "type": "object"
+    },
+    "shopify.ImageItem": {
+      "properties": {
+        "alt": {
+          "description": "Alternative text of the image.",
+          "example": "Product image",
+          "type": "string"
+        },
+        "created_at": {
+          "description": "Time the record was created, as Shopify returns it.",
+          "type": "string"
+        },
+        "height": {
+          "description": "Image height in pixels.",
+          "example": 1600,
+          "type": "integer"
+        },
+        "id": {
+          "description": "Shopify image id.",
+          "example": "36411373027408",
+          "type": "string"
+        },
+        "position": {
+          "description": "Position of the image in the product's image list, starting at 1.",
+          "example": 1,
+          "type": "integer"
+        },
+        "updated_at": {
+          "description": "Time the record was last updated, as Shopify returns it.",
+          "type": "string"
+        },
+        "url": {
+          "description": "URL of the image file.",
+          "example": "https://cdn.shopify.com/s/files/1/example.jpg",
+          "type": "string"
+        },
+        "variant_ids": {
+          "description": "Ids of the variants this image is attached to.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "width": {
+          "description": "Image width in pixels.",
+          "example": 1600,
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "shopify.OptionItem": {
+      "properties": {
+        "name": {
+          "description": "Option name, for example `Size`.",
+          "example": "Size",
+          "type": "string"
+        },
+        "position": {
+          "description": "Position of the option on the product, starting at 1.",
+          "example": 1,
+          "type": "integer"
+        },
+        "values": {
+          "description": "Values the option can take, for example `S` or `M`.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "shopify.PageItem": {
+      "properties": {
+        "body_html": {
+          "description": "Body of the page exactly as Shopify's body_html carries it (raw HTML),\nreturned as the upstream gives it. Omitted for headless storefronts whose\npages are rendered from embedded SSR data.",
+          "type": "string"
+        },
+        "content": {
+          "description": "Body of the page as plain text.",
+          "type": "string"
+        },
+        "created_at": {
+          "description": "Time the record was created, as Shopify returns it.",
+          "type": "string"
+        },
+        "handle": {
+          "description": "URL slug of the page, for example `accessibility`.",
+          "example": "accessibility",
+          "type": "string"
+        },
+        "id": {
+          "description": "Shopify page id.",
+          "example": "54831906896",
+          "type": "string"
+        },
+        "published_at": {
+          "description": "Time the record was published, as Shopify returns it.",
+          "type": "string"
+        },
+        "title": {
+          "description": "Page title as shown on the storefront.",
+          "example": "Accessibility",
+          "type": "string"
+        },
+        "updated_at": {
+          "description": "Time the record was last updated, as Shopify returns it.",
+          "type": "string"
+        },
+        "url": {
+          "description": "Storefront URL of the page.",
+          "example": "https://www.allbirds.com/pages/accessibility",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "shopify.PageResponse": {
+      "properties": {
+        "page": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/shopify.PageItem"
+            }
+          ],
+          "description": "The static page that was requested."
+        },
+        "source_url": {
+          "description": "URL the data was read from.",
+          "example": "https://www.allbirds.com",
+          "type": "string"
+        },
+        "store_url": {
+          "description": "Base URL of the Shopify storefront that was queried.",
+          "example": "https://www.allbirds.com",
+          "type": "string"
+        },
+        "transport_mode": {
+          "description": "Set only for headless storefronts that do not expose Shopify's standard catalogue; the value is `ssr_embedded`. Omitted otherwise.",
+          "enum": [
+            "ssr_embedded"
+          ],
+          "example": "ssr_embedded",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "shopify.PagesResponse": {
+      "properties": {
+        "limit": {
+          "description": "Maximum number of pages returned per page of results.",
+          "example": 50,
+          "type": "integer"
+        },
+        "page": {
+          "description": "Page number returned.",
+          "example": 1,
+          "type": "integer"
+        },
+        "pages": {
+          "description": "Static pages on this page of results, one item per page.",
+          "items": {
+            "$ref": "#/definitions/shopify.PageItem"
+          },
+          "type": "array"
+        },
+        "source_url": {
+          "description": "URL the data was read from.",
+          "example": "https://www.allbirds.com",
+          "type": "string"
+        },
+        "store_url": {
+          "description": "Base URL of the Shopify storefront that was queried.",
+          "example": "https://www.allbirds.com",
+          "type": "string"
+        },
+        "transport_mode": {
+          "description": "TransportMode is present only when the store required the\nembedded-SSR-JSON fallback transport. In this mode pages are\ndiscovered from the storefront's own pages sitemap rather than a\nlisting API: each item only carries handle/url/updated_at (no title\nor content) — call GET /shopify/pages/{handle} per handle for full\ncontent.",
+          "enum": [
+            "ssr_embedded"
+          ],
+          "example": "ssr_embedded",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "shopify.ProductItem": {
+      "properties": {
+        "available": {
+          "description": "Whether at least one variant is available to buy.",
+          "type": "boolean"
+        },
+        "body_html": {
+          "description": "Product description exactly as the merchant's body_html carries it (raw\nHTML), returned as the upstream gives it. Omitted when the storefront\nsends no body_html.",
+          "type": "string"
+        },
+        "canonical_colour": {
+          "description": "Main colour name the storefront groups the product under, for example `black`.",
+          "example": "black",
+          "type": "string"
+        },
+        "collection_tags": {
+          "description": "Collections the product is listed in, as the storefront labels them.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "colour": {
+          "description": "The fields below are only populated when the product was resolved via\nthe embedded-SSR-JSON fallback transport (see ssr_fallback.go) and the\nsource page exposed this data; they are additive and never populated\nfor classic-store responses.",
+          "example": "black",
+          "type": "string"
+        },
+        "compare_at_price": {
+          "description": "Original price before discount, in the store's currency. The highest compare-at price across variants.",
+          "example": 120,
+          "type": "number"
+        },
+        "condition": {
+          "description": "Condition is only populated for resale-marketplace search results\n(Fashionphile's AlgoliaSearch, Rebag's StorefrontSearch -- see\nsearch.go) whose catalog data exposes a condition grade. Never\npopulated for any other brand or endpoint in this family.",
+          "example": "Excellent",
+          "type": "string"
+        },
+        "created_at": {
+          "description": "Time the record was created, as Shopify returns it.",
+          "type": "string"
+        },
+        "description": {
+          "description": "Product description as plain text.",
+          "type": "string"
+        },
+        "discount_percentage": {
+          "description": "Discount currently applied to the product, as a percentage.",
+          "example": 20,
+          "type": "number"
+        },
+        "featured_image": {
+          "description": "URL of the product's main image.",
+          "type": "string"
+        },
+        "handle": {
+          "description": "URL slug of the product, for example `mens-wool-runners`.",
+          "example": "mens-wool-runners",
+          "type": "string"
+        },
+        "id": {
+          "description": "Shopify product id.",
+          "example": "6616124981328",
+          "type": "string"
+        },
+        "images": {
+          "description": "Images of the product, in the storefront's order.",
+          "items": {
+            "$ref": "#/definitions/shopify.ImageItem"
+          },
+          "type": "array"
+        },
+        "labels": {
+          "description": "Badges the storefront shows on the product, for example `new`.",
+          "example": [
+            "new"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "options": {
+          "description": "Options the product varies by, such as size or colour.",
+          "items": {
+            "$ref": "#/definitions/shopify.OptionItem"
+          },
+          "type": "array"
+        },
+        "price": {
+          "description": "Current price in the store's currency. The lowest variant price when variants are listed.",
+          "example": 98,
+          "type": "number"
+        },
+        "product_type": {
+          "description": "Product type set by the merchant, for example `Shoes`.",
+          "example": "Shoes",
+          "type": "string"
+        },
+        "published_at": {
+          "description": "Time the record was published, as Shopify returns it.",
+          "type": "string"
+        },
+        "rating": {
+          "description": "Average customer rating shown by the storefront.",
+          "example": 4.2,
+          "type": "number"
+        },
+        "rating_count": {
+          "description": "Number of customer ratings behind `rating`.",
+          "example": 1549,
+          "type": "integer"
+        },
+        "tags": {
+          "description": "Tags the merchant attached to the product.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "title": {
+          "description": "Product name as shown on the storefront.",
+          "example": "Men's Wool Runners",
+          "type": "string"
+        },
+        "updated_at": {
+          "description": "Time the record was last updated, as Shopify returns it.",
+          "type": "string"
+        },
+        "url": {
+          "description": "Storefront page URL of the product.",
+          "example": "https://www.allbirds.com/products/mens-wool-runners",
+          "type": "string"
+        },
+        "variants": {
+          "description": "Purchasable variants of the product, such as each size and colour.",
+          "items": {
+            "$ref": "#/definitions/shopify.VariantItem"
+          },
+          "type": "array"
+        },
+        "vendor": {
+          "description": "Brand or vendor name set by the merchant.",
+          "example": "Allbirds",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "shopify.ProductRecommendationsResponse": {
+      "properties": {
+        "handle": {
+          "description": "Handle of the product the recommendations are based on.",
+          "example": "mens-wool-runners",
+          "type": "string"
+        },
+        "intent": {
+          "description": "Recommendation type returned: `related` or `complementary`.",
+          "example": "related",
+          "type": "string"
+        },
+        "limit": {
+          "description": "Maximum number of recommended products returned.",
+          "example": 10,
+          "type": "integer"
+        },
+        "product_id": {
+          "description": "Shopify id of the product the recommendations are based on.",
+          "example": "6616124981328",
+          "type": "string"
+        },
+        "products": {
+          "description": "Recommended products, one item per product.",
+          "items": {
+            "$ref": "#/definitions/shopify.ProductItem"
+          },
+          "type": "array"
+        },
+        "source_url": {
+          "description": "URL the data was read from.",
+          "example": "https://www.allbirds.com",
+          "type": "string"
+        },
+        "store_url": {
+          "description": "Base URL of the Shopify storefront that was queried.",
+          "example": "https://www.allbirds.com",
+          "type": "string"
+        },
+        "transport_mode": {
+          "description": "Set only for headless storefronts that do not expose Shopify's standard catalogue; the value is `ssr_embedded`. Omitted otherwise.",
+          "enum": [
+            "ssr_embedded"
+          ],
+          "example": "ssr_embedded",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "shopify.ProductResponse": {
+      "properties": {
+        "product": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/shopify.ProductItem"
+            }
+          ],
+          "description": "The requested product with its variants, options and images."
+        },
+        "source_url": {
+          "description": "URL the data was read from.",
+          "example": "https://www.allbirds.com",
+          "type": "string"
+        },
+        "store_url": {
+          "description": "Base URL of the Shopify storefront that was queried.",
+          "example": "https://www.allbirds.com",
+          "type": "string"
+        },
+        "transport_mode": {
+          "description": "Set only for headless storefronts that do not expose Shopify's standard catalogue; the value is `ssr_embedded`. Omitted otherwise.",
+          "enum": [
+            "ssr_embedded"
+          ],
+          "example": "ssr_embedded",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "shopify.ProductsResponse": {
+      "properties": {
+        "facets": {
+          "additionalProperties": {
+            "additionalProperties": {
+              "format": "int64",
+              "type": "integer"
+            },
+            "type": "object"
+          },
+          "description": "Facets and FacetsStats are populated when TransportMode is ssr_embedded\n(from the storefront's own embedded search-index facet buckets) or\nstorefront_filtered (from the storefront's own Storefront Filtering\nsidebar -- Size/Color/etc. option facets, Product Type, and a \"price\"\nFacetsStats entry for the price-range slider's own min/max bounds).",
+          "type": "object"
+        },
+        "facets_stats": {
+          "additionalProperties": {
+            "$ref": "#/definitions/shopify.FacetStat"
+          },
+          "description": "Lowest, highest and average value per numeric facet such as `price`. Present only when `transport_mode` is set.",
+          "type": "object"
+        },
+        "filters": {
+          "additionalProperties": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "description": "Facet filters applied, mapping each facet name to the values requested. Present only for headless storefronts.",
+          "type": "object"
+        },
+        "in_stock_only": {
+          "description": "Whether only in-stock products were requested. Present only when `transport_mode` is `storefront_filtered`.",
+          "type": "boolean"
+        },
+        "limit": {
+          "description": "Maximum number of products returned per page.",
+          "example": 50,
+          "type": "integer"
+        },
+        "max_price": {
+          "description": "Maximum price filter applied. Present only when `transport_mode` is `storefront_filtered`.",
+          "type": "number"
+        },
+        "min_price": {
+          "description": "Minimum price filter applied. Present only when `transport_mode` is `storefront_filtered`.",
+          "type": "number"
+        },
+        "page": {
+          "description": "Page number returned.",
+          "example": 1,
+          "type": "integer"
+        },
+        "product_type": {
+          "description": "Product types the results were filtered to. Present only when `transport_mode` is `storefront_filtered`.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "products": {
+          "description": "Products on this page, one item per product.",
+          "items": {
+            "$ref": "#/definitions/shopify.ProductItem"
+          },
+          "type": "array"
+        },
+        "sort": {
+          "description": "Sort and Filters echo back the effective sortBy/facet-filter query\nparams that were applied, present only when transport_mode is\nssr_embedded and the caller supplied at least one. Always omitted for\nthe classic transport (which rejects them as invalid params instead).",
+          "enum": [
+            "sortLTH",
+            "sortHTL",
+            "newest"
+          ],
+          "example": "sortLTH",
+          "type": "string"
+        },
+        "sort_by": {
+          "description": "SortBy, MinPrice, MaxPrice, ProductType, InStockOnly, and\nVariantOptions echo back the effective storefront-filtering params\nthat were applied, present only when transport_mode is\nstorefront_filtered.",
+          "enum": [
+            "manual",
+            "best-selling",
+            "title-ascending",
+            "title-descending",
+            "price-ascending",
+            "price-descending",
+            "created-ascending",
+            "created-descending"
+          ],
+          "example": "price-ascending",
+          "type": "string"
+        },
+        "source_url": {
+          "description": "URL the data was read from.",
+          "example": "https://www.allbirds.com",
+          "type": "string"
+        },
+        "store_url": {
+          "description": "Base URL of the Shopify storefront that was queried.",
+          "example": "https://www.allbirds.com",
+          "type": "string"
+        },
+        "total_items": {
+          "description": "TotalItems and TotalPages are populated only when TransportMode is\nssr_embedded, from the storefront's own embedded search-result\npagination metadata.",
+          "example": 184,
+          "type": "integer"
+        },
+        "total_pages": {
+          "description": "Total number of result pages. Present only for headless storefronts.",
+          "example": 4,
+          "type": "integer"
+        },
+        "transport_mode": {
+          "description": "Set to `ssr_embedded` for headless storefronts, or `storefront_filtered` when sort, price, product type, in-stock or variant filters were applied. Omitted otherwise.",
+          "enum": [
+            "ssr_embedded",
+            "storefront_filtered"
+          ],
+          "example": "ssr_embedded",
+          "type": "string"
+        },
+        "variant_options": {
+          "additionalProperties": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "description": "Variant option filters applied, mapping an option name such as `size` to the values requested. Present only when `transport_mode` is `storefront_filtered`.",
+          "type": "object"
+        }
+      },
+      "type": "object"
+    },
+    "shopify.SearchQueryItem": {
+      "properties": {
+        "text": {
+          "description": "Suggested search phrase.",
+          "example": "wool",
+          "type": "string"
+        },
+        "url": {
+          "description": "Storefront search results URL for the phrase.",
+          "example": "https://www.allbirds.com/search?q=wool",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "shopify.SearchSuggestResponse": {
+      "properties": {
+        "collections": {
+          "description": "Collections suggested for the query.",
+          "items": {
+            "$ref": "#/definitions/shopify.CollectionItem"
+          },
+          "type": "array"
+        },
+        "limit": {
+          "description": "Maximum number of suggestions requested.",
+          "example": 10,
+          "type": "integer"
+        },
+        "products": {
+          "description": "Products suggested for the query.",
+          "items": {
+            "$ref": "#/definitions/shopify.ProductItem"
+          },
+          "type": "array"
+        },
+        "queries": {
+          "description": "Search phrases suggested for the query.",
+          "items": {
+            "$ref": "#/definitions/shopify.SearchQueryItem"
+          },
+          "type": "array"
+        },
+        "query": {
+          "description": "Search text that was run.",
+          "example": "wool",
+          "type": "string"
+        },
+        "source_url": {
+          "description": "URL the data was read from.",
+          "example": "https://www.allbirds.com",
+          "type": "string"
+        },
+        "store_url": {
+          "description": "Base URL of the Shopify storefront that was queried.",
+          "example": "https://www.allbirds.com",
+          "type": "string"
+        },
+        "types": {
+          "description": "Suggestion types returned: `product`, `collection` and `query`.",
+          "example": [
+            "product",
+            "collection",
+            "query"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "shopify.SitemapImage": {
+      "properties": {
+        "caption": {
+          "description": "Caption of the image listed in the sitemap.",
+          "type": "string"
+        },
+        "title": {
+          "description": "Title of the image listed in the sitemap.",
+          "example": "Men's Wool Runner",
+          "type": "string"
+        },
+        "url": {
+          "description": "URL of the image file.",
+          "example": "https://cdn.shopify.com/example.png",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "shopify.SitemapIndexResponse": {
+      "properties": {
+        "sitemaps": {
+          "description": "Child sitemaps listed by the store's main sitemap.",
+          "items": {
+            "$ref": "#/definitions/shopify.SitemapItem"
+          },
+          "type": "array"
+        },
+        "source_url": {
+          "description": "URL the data was read from.",
+          "example": "https://www.allbirds.com",
+          "type": "string"
+        },
+        "store_url": {
+          "description": "Base URL of the Shopify storefront that was queried.",
+          "example": "https://www.allbirds.com",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "shopify.SitemapItem": {
+      "properties": {
+        "loc": {
+          "description": "URL of the child sitemap file.",
+          "example": "https://www.allbirds.com/sitemap_products_1.xml",
+          "type": "string"
+        },
+        "type": {
+          "description": "Section the sitemap covers: `products`, `collections`, `pages`, `blogs`, `agentic_discovery` or `other`.",
+          "example": "products",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "shopify.SitemapURLItem": {
+      "properties": {
+        "changefreq": {
+          "description": "Update frequency hint from the sitemap entry, for example `weekly`.",
+          "example": "weekly",
+          "type": "string"
+        },
+        "handle": {
+          "description": "Handle of the product, collection or page the URL points to.",
+          "example": "mens-wool-runners",
+          "type": "string"
+        },
+        "images": {
+          "description": "Images listed for the URL in the sitemap.",
+          "items": {
+            "$ref": "#/definitions/shopify.SitemapImage"
+          },
+          "type": "array"
+        },
+        "lastmod": {
+          "description": "Last modification time listed for the URL in the sitemap.",
+          "example": "2026-03-19T11:41:39-07:00",
+          "type": "string"
+        },
+        "loc": {
+          "description": "Storefront URL listed in the sitemap.",
+          "example": "https://www.allbirds.com/products/mens-wool-runners",
+          "type": "string"
+        },
+        "type": {
+          "description": "Section the URL belongs to: `products`, `collections`, `pages`, `blogs`, `agentic_discovery` or `other`.",
+          "example": "products",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "shopify.SitemapURLsResponse": {
+      "properties": {
+        "limit": {
+          "description": "Maximum number of URL entries returned.",
+          "example": 50,
+          "type": "integer"
+        },
+        "source_url": {
+          "description": "URL the data was read from.",
+          "example": "https://www.allbirds.com",
+          "type": "string"
+        },
+        "store_url": {
+          "description": "Base URL of the Shopify storefront that was queried.",
+          "example": "https://www.allbirds.com",
+          "type": "string"
+        },
+        "type": {
+          "description": "Sitemap section requested: `all`, `products`, `collections`, `pages`, `blogs`, `agentic_discovery` or `other`.",
+          "example": "products",
+          "type": "string"
+        },
+        "urls": {
+          "description": "URL entries from the matching sitemaps.",
+          "items": {
+            "$ref": "#/definitions/shopify.SitemapURLItem"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "shopify.StoreResponse": {
+      "properties": {
+        "city": {
+          "description": "City of the store's business address.",
+          "example": "San Francisco",
+          "type": "string"
+        },
+        "country": {
+          "description": "Country code of the store, for example `US`.",
+          "example": "US",
+          "type": "string"
+        },
+        "currency": {
+          "description": "Currency code the store prices in, for example `USD`.",
+          "example": "USD",
+          "type": "string"
+        },
+        "description": {
+          "description": "Store description set by the merchant.",
+          "type": "string"
+        },
+        "domain": {
+          "description": "Domain of the storefront URL that was requested.",
+          "example": "www.gymshark.com",
+          "type": "string"
+        },
+        "myshopify_domain": {
+          "description": "The store's `myshopify.com` domain, for example `gymsharkusa.myshopify.com`.",
+          "example": "gymsharkusa.myshopify.com",
+          "type": "string"
+        },
+        "name": {
+          "description": "Store name, for example `Allbirds`.",
+          "example": "Allbirds",
+          "type": "string"
+        },
+        "province": {
+          "description": "State or province of the store's business address.",
+          "example": "CA",
+          "type": "string"
+        },
+        "published_collections_count": {
+          "description": "Number of published collections in the store.",
+          "example": 42,
+          "type": "integer"
+        },
+        "published_products_count": {
+          "description": "Number of published products in the store.",
+          "example": 638,
+          "type": "integer"
+        },
+        "requested_url": {
+          "description": "Storefront URL that was requested.",
+          "example": "https://www.gymshark.com",
+          "type": "string"
+        },
+        "source_domain": {
+          "description": "Domain the store data was read from. It differs from `domain` when the store's `myshopify.com` domain is used.",
+          "example": "gymsharkusa.myshopify.com",
+          "type": "string"
+        },
+        "source_url": {
+          "description": "URL the data was read from.",
+          "example": "https://gymsharkusa.myshopify.com",
+          "type": "string"
+        },
+        "transport_mode": {
+          "description": "Set only for headless storefronts that do not expose Shopify's standard catalogue; the value is `ssr_embedded`. Omitted otherwise.",
+          "enum": [
+            "ssr_embedded"
+          ],
+          "example": "ssr_embedded",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "shopify.VariantItem": {
+      "properties": {
+        "available": {
+          "description": "Whether this variant is currently available to buy.",
+          "type": "boolean"
+        },
+        "barcode": {
+          "description": "Barcode of the variant, such as a UPC or EAN.",
+          "type": "string"
+        },
+        "compare_at_price": {
+          "description": "Original price before discount, in the store's currency.",
+          "example": 120,
+          "type": "number"
+        },
+        "created_at": {
+          "description": "Time the record was created, as Shopify returns it.",
+          "type": "string"
+        },
+        "featured_image": {
+          "description": "URL of the image shown for this variant.",
+          "type": "string"
+        },
+        "grams": {
+          "description": "Weight of the variant in grams.",
+          "example": 400,
+          "type": "integer"
+        },
+        "id": {
+          "description": "Shopify variant id.",
+          "example": "34761278160941",
+          "type": "string"
+        },
+        "inventory_quantity": {
+          "description": "InventoryQuantity is only populated via the embedded-SSR-JSON fallback\ntransport (see ssr_fallback.go); classic-store responses never set it.",
+          "example": 24,
+          "type": "integer"
+        },
+        "option1": {
+          "description": "Value of the product's first option for this variant, for example a size.",
+          "type": "string"
+        },
+        "option2": {
+          "description": "Value of the product's second option for this variant.",
+          "type": "string"
+        },
+        "option3": {
+          "description": "Value of the product's third option for this variant.",
+          "type": "string"
+        },
+        "position": {
+          "description": "Position of the variant in the product's variant list, starting at 1.",
+          "example": 1,
+          "type": "integer"
+        },
+        "price": {
+          "description": "Current price of the variant in the store's currency.",
+          "example": 98,
+          "type": "number"
+        },
+        "product_id": {
+          "description": "Shopify id of the product the variant belongs to.",
+          "example": "6616124981328",
+          "type": "string"
+        },
+        "requires_shipping": {
+          "description": "Whether the variant is a physical item that needs shipping.",
+          "type": "boolean"
+        },
+        "sku": {
+          "description": "Merchant stock keeping unit code of the variant.",
+          "example": "A123",
+          "type": "string"
+        },
+        "taxable": {
+          "description": "Whether tax is charged on the variant.",
+          "type": "boolean"
+        },
+        "title": {
+          "description": "Variant name, for example `Natural Black / 10`.",
+          "example": "Natural Black / 10",
+          "type": "string"
+        },
+        "updated_at": {
+          "description": "Time the record was last updated, as Shopify returns it.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "shopify.collectionProductsResponseDoc": {
+      "properties": {
+        "code": {
+          "example": 200,
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/shopify.CollectionProductsResponse"
+        },
+        "msg": {
+          "example": "OK",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "shopify.collectionsResponseDoc": {
+      "properties": {
+        "code": {
+          "example": 200,
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/shopify.CollectionsResponse"
+        },
+        "msg": {
+          "example": "OK",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "shopify.pageResponseDoc": {
+      "properties": {
+        "code": {
+          "example": 200,
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/shopify.PageResponse"
+        },
+        "msg": {
+          "example": "OK",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "shopify.pagesResponseDoc": {
+      "properties": {
+        "code": {
+          "example": 200,
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/shopify.PagesResponse"
+        },
+        "msg": {
+          "example": "OK",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "shopify.productRecommendationsResponseDoc": {
+      "properties": {
+        "code": {
+          "example": 200,
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/shopify.ProductRecommendationsResponse"
+        },
+        "msg": {
+          "example": "OK",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "shopify.productResponseDoc": {
+      "properties": {
+        "code": {
+          "example": 200,
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/shopify.ProductResponse"
+        },
+        "msg": {
+          "example": "OK",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "shopify.productsResponseDoc": {
+      "properties": {
+        "code": {
+          "example": 200,
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/shopify.ProductsResponse"
+        },
+        "msg": {
+          "example": "OK",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "shopify.searchSuggestResponseDoc": {
+      "properties": {
+        "code": {
+          "example": 200,
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/shopify.SearchSuggestResponse"
+        },
+        "msg": {
+          "example": "OK",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "shopify.sitemapIndexResponseDoc": {
+      "properties": {
+        "code": {
+          "example": 200,
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/shopify.SitemapIndexResponse"
+        },
+        "msg": {
+          "example": "OK",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "shopify.sitemapURLsResponseDoc": {
+      "properties": {
+        "code": {
+          "example": 200,
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/shopify.SitemapURLsResponse"
+        },
+        "msg": {
+          "example": "OK",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "shopify.storeResponseDoc": {
+      "properties": {
+        "code": {
+          "example": 200,
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/shopify.StoreResponse"
+        },
+        "msg": {
+          "example": "OK",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    }
+  },
+  "host": "api.crawlora.net",
+  "info": {
+    "contact": {
+      "email": "support@crawlora.net",
+      "name": "API Support",
+      "url": "https://crawlora.net"
+    },
+    "description": "Crawlora is a hosted web-data and SERP API: call documented REST endpoints and get normalized JSON instead of HTML to parse — across search/SERP, maps and local, e-commerce, app stores, social, media and finance. One API key; Crawlora runs the proxy rotation, headless browsers and parsing behind the scenes. Billed pay-on-success: charged only on a successful 2xx response, 1-10 credits per call, with a free tier of 2,000 credits per month and no card. A hosted MCP server (mcp.crawlora.net/mcp) exposes the same catalog as agent tools. Search endpoints accept `q` as a universal alias for whichever search-term parameter they document (`query`, `term`, `keyword`, or Amazon's `k`), so one parameter name works across the whole catalog; an explicitly supplied documented name always wins.",
+    "license": {
+      "name": "Crawlora Terms of Service",
+      "url": "https://crawlora.net/terms"
+    },
+    "termsOfService": "https://crawlora.net/terms",
+    "title": "Crawlora API",
+    "version": "1.2",
+    "x-logo": {
+      "altText": "Crawlora",
+      "backgroundColor": "#FFFFFF",
+      "url": "https://raw.githubusercontent.com/Crawlora-org/crawlora-mcp/main/assets/logo-400x400.png"
+    }
+  },
+  "paths": {
+    "/shopify/collections": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Returns collections from a public Shopify storefront. Valid empty result pages return `200` with an empty collections array.",
+        "operationId": "shopify-collections",
+        "parameters": [
+          {
+            "description": "Shopify storefront URL",
+            "in": "query",
+            "name": "url",
+            "required": true,
+            "type": "string",
+            "x-example": "https://www.allbirds.com"
+          },
+          {
+            "description": "1-based page, defaults to 1",
+            "in": "query",
+            "name": "page",
+            "type": "integer",
+            "x-example": 1
+          },
+          {
+            "description": "Maximum collections, defaults to 50 and supports up to 250",
+            "in": "query",
+            "name": "limit",
+            "type": "integer",
+            "x-example": 50
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/shopify.collectionsResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "List Shopify collections",
+        "tags": [
+          "shopify"
+        ]
+      }
+    },
+    "/shopify/collections/{handle}/products": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Returns products from a Shopify collection. `sortBy` and dynamic facet-filter query params (e.g. `fit`, `canonicalColour`) only take effect for headless storefronts (`transport_mode: \"ssr_embedded\"`) and return an invalid-param error if supplied against a classic store, since classic Shopify storefronts have no server-side sort or filter support. `sort_by`, `min_price`, `max_price`, `product_type`, `in_stock_only`, and `option_`-prefixed params (e.g. `option_size=Small,Medium`) drive a separate, independent mechanism -- Shopify's own native Storefront Filtering collection-page feature (`transport_mode: \"storefront_filtered\"`) -- which works for both classic and headless stores; supplying any of these takes precedence over sortBy/dynamic facet filters.",
+        "operationId": "shopify-collection-products",
+        "parameters": [
+          {
+            "description": "Collection handle",
+            "in": "path",
+            "name": "handle",
+            "required": true,
+            "type": "string",
+            "x-example": "mens"
+          },
+          {
+            "description": "Shopify storefront URL",
+            "in": "query",
+            "name": "url",
+            "required": true,
+            "type": "string",
+            "x-example": "https://www.allbirds.com"
+          },
+          {
+            "description": "1-based page, defaults to 1",
+            "in": "query",
+            "name": "page",
+            "type": "integer",
+            "x-example": 1
+          },
+          {
+            "description": "Maximum products, defaults to 50 and supports up to 250",
+            "in": "query",
+            "name": "limit",
+            "type": "integer",
+            "x-example": 50
+          },
+          {
+            "description": "SSR-fallback transport only (transport_mode ssr_embedded). Allowed values: sortLTH, sortHTL, newest. Omit for the storefront's default relevancy order. Rejected as an invalid param for classic-transport stores.",
+            "enum": [
+              "sortLTH",
+              "sortHTL",
+              "newest"
+            ],
+            "in": "query",
+            "name": "sortBy",
+            "type": "string",
+            "x-example": "sortLTH"
+          },
+          {
+            "description": "Storefront-filtering transport. Allowed values: manual, best-selling, title-ascending, title-descending, price-ascending, price-descending, created-ascending, created-descending. Omit for the collection's own default order.",
+            "enum": [
+              "manual",
+              "best-selling",
+              "title-ascending",
+              "title-descending",
+              "price-ascending",
+              "price-descending",
+              "created-ascending",
+              "created-descending"
+            ],
+            "in": "query",
+            "name": "sort_by",
+            "type": "string",
+            "x-example": "price-ascending"
+          },
+          {
+            "description": "Storefront-filtering transport. Minimum price (inclusive), in the storefront's display currency's major unit.",
+            "in": "query",
+            "name": "min_price",
+            "type": "number",
+            "x-example": 10
+          },
+          {
+            "description": "Storefront-filtering transport. Maximum price (inclusive), in the storefront's display currency's major unit.",
+            "in": "query",
+            "name": "max_price",
+            "type": "number",
+            "x-example": 100
+          },
+          {
+            "description": "Storefront-filtering transport, comma-separated. Exact product-type display strings from the storefront's own Product Type facet -- see facets.product_type in an unfiltered response for the live value set.",
+            "in": "query",
+            "name": "product_type",
+            "type": "string",
+            "x-example": "Hats,T-Shirts"
+          },
+          {
+            "description": "Storefront-filtering transport. true restricts to currently in-stock items only.",
+            "in": "query",
+            "name": "in_stock_only",
+            "type": "boolean",
+            "x-example": true
+          },
+          {
+            "description": "Storefront-filtering transport. Example dynamic variant-option filter: comma-separated exact display values for the storefront's own size option (e.g. option_size=Small,Medium). Any variant option name is accepted the same way (option_color, ...) -- see facets in an unfiltered response for the live option names/values per store.",
+            "in": "query",
+            "name": "option_size",
+            "type": "string",
+            "x-example": "Small,Medium"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/shopify.collectionProductsResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "List Shopify collection products",
+        "tags": [
+          "shopify"
+        ]
+      }
+    },
+    "/shopify/pages": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Lists static pages from a Shopify storefront given by the required `url`, paged with `page` (from 1) and `limit` (default 50, max 250). Each has `handle`, `title`, `url`, plain-text `content` and dates. If `transport_mode` is `ssr_embedded`, items hold only `handle`, `url` and `updated_at`.",
+        "operationId": "shopify-pages",
+        "parameters": [
+          {
+            "description": "Shopify storefront URL",
+            "in": "query",
+            "name": "url",
+            "required": true,
+            "type": "string",
+            "x-example": "https://www.allbirds.com"
+          },
+          {
+            "description": "1-based page, defaults to 1",
+            "in": "query",
+            "name": "page",
+            "type": "integer",
+            "x-example": 1
+          },
+          {
+            "description": "Maximum pages, defaults to 50 and supports up to 250",
+            "in": "query",
+            "name": "limit",
+            "type": "integer",
+            "x-example": 50
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/shopify.pagesResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "List Shopify pages",
+        "tags": [
+          "shopify"
+        ]
+      }
+    },
+    "/shopify/pages/{handle}": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Returns one static page from any public Shopify storefront, by path `handle` and the required `url` of the store. The response has the page's title, URL, times and its `content` as plain text. Unknown handles return 404. Localhost, private-network and credentialed URLs are rejected.",
+        "operationId": "shopify-page",
+        "parameters": [
+          {
+            "description": "Page handle",
+            "in": "path",
+            "name": "handle",
+            "required": true,
+            "type": "string",
+            "x-example": "accessibility"
+          },
+          {
+            "description": "Shopify storefront URL",
+            "in": "query",
+            "name": "url",
+            "required": true,
+            "type": "string",
+            "x-example": "https://www.allbirds.com"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/shopify.pageResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Get Shopify page",
+        "tags": [
+          "shopify"
+        ]
+      }
+    },
+    "/shopify/products": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Returns products from a public Shopify storefront. Valid empty result pages return `200` with an empty products array. `sortBy` and dynamic facet-filter query params (e.g. `fit`, `canonicalColour`) only take effect for headless storefronts (`transport_mode: \"ssr_embedded\"`) and return an invalid-param error if supplied against a classic store, since classic Shopify storefronts have no server-side sort or filter support. `sort_by`, `min_price`, `max_price`, `product_type`, `in_stock_only`, and `option_`-prefixed params (e.g. `option_size=Small,Medium`) drive a separate, independent mechanism -- Shopify's own native Storefront Filtering collection-page feature (`transport_mode: \"storefront_filtered\"`) -- which works for both classic and headless stores; supplying any of these takes precedence over sortBy/dynamic facet filters.",
+        "operationId": "shopify-products",
+        "parameters": [
+          {
+            "description": "Shopify storefront URL",
+            "in": "query",
+            "name": "url",
+            "required": true,
+            "type": "string",
+            "x-example": "https://www.allbirds.com"
+          },
+          {
+            "description": "1-based page, defaults to 1",
+            "in": "query",
+            "name": "page",
+            "type": "integer",
+            "x-example": 1
+          },
+          {
+            "description": "Maximum products, defaults to 50 and supports up to 250",
+            "in": "query",
+            "name": "limit",
+            "type": "integer",
+            "x-example": 50
+          },
+          {
+            "description": "SSR-fallback transport only (transport_mode ssr_embedded). Allowed values: sortLTH, sortHTL, newest. Omit for the storefront's default relevancy order. Rejected as an invalid param for classic-transport stores.",
+            "enum": [
+              "sortLTH",
+              "sortHTL",
+              "newest"
+            ],
+            "in": "query",
+            "name": "sortBy",
+            "type": "string",
+            "x-example": "sortLTH"
+          },
+          {
+            "description": "Storefront-filtering transport. Allowed values: manual, best-selling, title-ascending, title-descending, price-ascending, price-descending, created-ascending, created-descending. Omit for the collection's own default order.",
+            "enum": [
+              "manual",
+              "best-selling",
+              "title-ascending",
+              "title-descending",
+              "price-ascending",
+              "price-descending",
+              "created-ascending",
+              "created-descending"
+            ],
+            "in": "query",
+            "name": "sort_by",
+            "type": "string",
+            "x-example": "price-ascending"
+          },
+          {
+            "description": "Storefront-filtering transport. Minimum price (inclusive), in the storefront's display currency's major unit.",
+            "in": "query",
+            "name": "min_price",
+            "type": "number",
+            "x-example": 10
+          },
+          {
+            "description": "Storefront-filtering transport. Maximum price (inclusive), in the storefront's display currency's major unit.",
+            "in": "query",
+            "name": "max_price",
+            "type": "number",
+            "x-example": 100
+          },
+          {
+            "description": "Storefront-filtering transport, comma-separated. Exact product-type display strings from the storefront's own Product Type facet -- see facets.product_type in an unfiltered response for the live value set.",
+            "in": "query",
+            "name": "product_type",
+            "type": "string",
+            "x-example": "Hats,T-Shirts"
+          },
+          {
+            "description": "Storefront-filtering transport. true restricts to currently in-stock items only.",
+            "in": "query",
+            "name": "in_stock_only",
+            "type": "boolean",
+            "x-example": true
+          },
+          {
+            "description": "Storefront-filtering transport. Example dynamic variant-option filter: comma-separated exact display values for the storefront's own size option (e.g. option_size=Small,Medium). Any variant option name is accepted the same way (option_color, ...) -- see facets in an unfiltered response for the live option names/values per store.",
+            "in": "query",
+            "name": "option_size",
+            "type": "string",
+            "x-example": "Small,Medium"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/shopify.productsResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "List Shopify products",
+        "tags": [
+          "shopify"
+        ]
+      }
+    },
+    "/shopify/products/{handle}": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Returns one product from any Shopify storefront, given the store URL and the product handle: title, description, product type, tags, price and compare-at price, availability, options, images, and each variant with its own price, availability and barcode. Prices are in decimal currency units; an unknown handle returns `404`.",
+        "operationId": "shopify-product",
+        "parameters": [
+          {
+            "description": "Product handle",
+            "in": "path",
+            "name": "handle",
+            "required": true,
+            "type": "string",
+            "x-example": "mens-wool-runners"
+          },
+          {
+            "description": "Shopify storefront URL",
+            "in": "query",
+            "name": "url",
+            "required": true,
+            "type": "string",
+            "x-example": "https://www.allbirds.com"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/shopify.productResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Get Shopify product",
+        "tags": [
+          "shopify"
+        ]
+      }
+    },
+    "/shopify/products/{handle}/recommendations": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Returns recommended products from Shopify's product recommendations.",
+        "operationId": "shopify-product-recommendations",
+        "parameters": [
+          {
+            "description": "Product handle",
+            "in": "path",
+            "name": "handle",
+            "required": true,
+            "type": "string",
+            "x-example": "mens-wool-runners"
+          },
+          {
+            "description": "Shopify storefront URL",
+            "in": "query",
+            "name": "url",
+            "required": true,
+            "type": "string",
+            "x-example": "https://www.allbirds.com"
+          },
+          {
+            "description": "Maximum products, defaults to 10 and supports up to 20",
+            "in": "query",
+            "name": "limit",
+            "type": "integer",
+            "x-example": 10
+          },
+          {
+            "description": "Recommendation intent. Allowed values: related, complementary",
+            "enum": [
+              "related",
+              "complementary"
+            ],
+            "in": "query",
+            "name": "intent",
+            "type": "string",
+            "x-example": "related"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/shopify.productRecommendationsResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "List Shopify product recommendations",
+        "tags": [
+          "shopify"
+        ]
+      }
+    },
+    "/shopify/search/suggest": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Returns predictive search suggestions from any Shopify storefront for a query: matching products, collections and suggested queries. Choose which with `types` (default all three) and cap results per type with `limit` (default 10, max 20). Products carry price, availability, images and options; collections carry title, handle, description and product count.",
+        "operationId": "shopify-search-suggest",
+        "parameters": [
+          {
+            "description": "Shopify storefront URL",
+            "in": "query",
+            "name": "url",
+            "required": true,
+            "type": "string",
+            "x-example": "https://www.allbirds.com"
+          },
+          {
+            "description": "Search query",
+            "in": "query",
+            "name": "q",
+            "required": true,
+            "type": "string",
+            "x-example": "wool"
+          },
+          {
+            "description": "Comma-separated suggestion types. Allowed values: product, collection, query",
+            "in": "query",
+            "name": "types",
+            "type": "string",
+            "x-example": "product,collection,query"
+          },
+          {
+            "description": "Maximum results per type, defaults to 10 and supports up to 20",
+            "in": "query",
+            "name": "limit",
+            "type": "integer",
+            "x-example": 10
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/shopify.searchSuggestResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Get Shopify search suggestions",
+        "tags": [
+          "shopify"
+        ]
+      }
+    },
+    "/shopify/sitemap/urls": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Lists URL entries from a Shopify storefront's sitemaps, for the required `url`. `type` filters (`all` by default, `products`, `collections`, `pages`, `blogs`, `agentic_discovery`, `other`) and `limit` caps entries (default 50, max 250). Each has `loc`, `type`, `handle`, `lastmod`, `changefreq` and optional `images`.",
+        "operationId": "shopify-sitemap-urls",
+        "parameters": [
+          {
+            "description": "Shopify storefront URL",
+            "in": "query",
+            "name": "url",
+            "required": true,
+            "type": "string",
+            "x-example": "https://www.allbirds.com"
+          },
+          {
+            "description": "Sitemap type. Allowed values: all, products, collections, pages, blogs, agentic_discovery, other",
+            "enum": [
+              "all",
+              "products",
+              "collections",
+              "pages",
+              "blogs",
+              "agentic_discovery",
+              "other"
+            ],
+            "in": "query",
+            "name": "type",
+            "type": "string",
+            "x-example": "products"
+          },
+          {
+            "description": "Maximum URL entries, defaults to 50 and supports up to 250",
+            "in": "query",
+            "name": "limit",
+            "type": "integer",
+            "x-example": 50
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/shopify.sitemapURLsResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "List Shopify sitemap URLs",
+        "tags": [
+          "shopify"
+        ]
+      }
+    },
+    "/shopify/sitemaps": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Lists the child sitemaps in a Shopify storefront's sitemap index, for the required `url`. Each has a `loc` and a `type` (`products`, `collections`, `pages`, `blogs`, `agentic_discovery` or `other`) inferred from its URL. Localhost, private-network and credentialed URLs are rejected.",
+        "operationId": "shopify-sitemaps",
+        "parameters": [
+          {
+            "description": "Shopify storefront URL",
+            "in": "query",
+            "name": "url",
+            "required": true,
+            "type": "string",
+            "x-example": "https://www.allbirds.com"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/shopify.sitemapIndexResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "List Shopify sitemaps",
+        "tags": [
+          "shopify"
+        ]
+      }
+    },
+    "/shopify/store": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Resolves a public Shopify storefront and returns its metadata.",
+        "operationId": "shopify-store",
+        "parameters": [
+          {
+            "description": "Shopify storefront URL",
+            "in": "query",
+            "name": "url",
+            "required": true,
+            "type": "string",
+            "x-example": "https://www.allbirds.com"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/shopify.storeResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Get Shopify store metadata",
+        "tags": [
+          "shopify"
+        ]
+      }
+    }
+  },
+  "schemes": [
+    "https"
+  ],
+  "securityDefinitions": {
+    "ApiKeyAuth": {
+      "in": "header",
+      "name": "x-api-key",
+      "type": "apiKey"
+    }
+  },
+  "swagger": "2.0",
+  "tags": [
+    {
+      "name": "shopify"
+    }
+  ]
+}
